@@ -1,9 +1,11 @@
 package com.smirnovayama.hrttracker.offline;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -49,6 +51,7 @@ public class MainActivity extends Activity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
     private static final int FILE_CHOOSER_REQUEST = 51423;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 51424;
 
     private WebView webView;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -65,6 +68,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new AppClient());
         webView.setWebChromeClient(new AppChromeClient());
         webView.addJavascriptInterface(new OfflineBridge(), "AndroidOffline");
+        ReminderScheduler.ensureChannel(this);
         webView.loadUrl(START_URL);
     }
 
@@ -376,9 +380,47 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void scheduleReminders(final String payload) {
+            ReminderScheduler.replace(MainActivity.this, payload);
+        }
+
+        @JavascriptInterface
+        public void cancelReminders() {
+            ReminderScheduler.cancelAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String notificationPermission() {
+            if (Build.VERSION.SDK_INT < 33) return "granted";
+            return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                    ? "granted"
+                    : "denied";
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < 33
+                        || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    notifyNotificationPermission(true);
+                    return;
+                }
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+            });
+        }
+
+        @JavascriptInterface
         public String platform() {
             return "android-offline";
         }
+    }
+
+    private void notifyNotificationPermission(boolean granted) {
+        if (webView == null) return;
+        webView.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('android-notification-permission',{detail:{granted:"
+                        + granted + "}}));",
+                null);
     }
 
     private String writeDownload(String name, String mime, byte[] data) throws IOException {
@@ -513,6 +555,16 @@ public class MainActivity extends Activity {
         } else {
             super.onBackPressed();
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            notifyNotificationPermission(granted);
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override

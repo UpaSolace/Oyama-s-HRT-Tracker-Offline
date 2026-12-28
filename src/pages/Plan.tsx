@@ -27,6 +27,7 @@ import {
 import { asTitle, regimenLabel, frequencyLabel, gelSiteName } from '../utils/regimenText';
 import { inertWhen } from '../utils/inert';
 import { useUpdateHeld } from '../utils/swUpdate';
+import ReminderSection from '../components/ReminderSection';
 
 const on = 'text-[var(--text)]';
 const muted = 'text-[var(--text-muted)]';
@@ -303,6 +304,7 @@ const Plan: React.FC<PlanProps> = ({ onBack, plan, onSave, onDelete, events }) =
                     </div>
                 )}
 
+                <ReminderSection plan={plan} />
                 {plan.length > 0 && (
                     <div className={`${settingsSection} mt-8`}>
                         <SettingsListItem

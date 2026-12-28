@@ -1,4 +1,4 @@
-# Oyama's HRT Tracker — 离线安卓版（非原项目）
+# Oyama's HRT Tracker Offline — 离线安卓版（非原项目）
 
 > **本仓库只是原项目的离线安卓版，不是原项目，也不是原项目的新版本或官方版本。**
 >
@@ -7,6 +7,7 @@
 - 原项目 / Original project: <https://github.com/SmirnovaOyama/Oyama-s-HRT-Tracker>
 - 镜像 / Mirror: <https://github.com/xunxunProjects/Oyama-s-HRT-Tracker>
 - 上游版本：**v1.6.0**（tag `v1.6.0`，提交 `cb66923`）
+- 本离线版版本：**1.6.0-offline.2**
 
 这个仓库和原项目的关系只有两点：
 
@@ -21,17 +22,17 @@
 
 ## 下载 APK
 
-- [Oyama-HRT-Tracker-1.6.0-offline.apk](apk/Oyama-HRT-Tracker-1.6.0-offline.apk)
-- SHA-256：`3e75eabeb7af3faed66e3c635e6d43ea9f0a1f2bfec749dc5083c5a1aaa4328a`
+- [Oyama-HRT-Tracker-1.6.0-offline.2.apk](apk/Oyama-HRT-Tracker-1.6.0-offline.2.apk)
+- SHA-256：`ce1b2d2b54428e68b9b95ced8cfd540e6b88af414a33e2526c401b2c313b6538`
 - 校验文件：[apk/SHA256SUMS](apk/SHA256SUMS)
 
 安装：在手机文件管理中打开 APK，首次安装时允许“安装未知应用”，安装后点开
-**HRT Tracker 离线版**即可，不需要账号或网络。
+**Oyama's HRT Tracker Offline**即可，不需要账号或网络。
 
 | 项目 | 值 |
 | --- | --- |
 | 包名 | `com.smirnovayama.hrttracker.offline` |
-| 版本 | `1.6.0-offline` |
+| 版本 | `1.6.0-offline.2` |
 | 最低系统 | Android 8.0（API 26） |
 | 大小 | 约 4.8 MB |
 | 签名 | 本地自签名密钥（APK v2/v3），不是商店版本 |
@@ -41,6 +42,8 @@
 - 用药记录、用药方案、库存、化验、体重、模型参数和校准
 - 药代动力学曲线、What-if、预测
 - 设置、外观、语言、用药指南、OpSec 指南
+- **本机系统通知服药提醒**：在“用药方案 → 用药提醒”开启，每个药可设时间；
+  完全离线，重启后恢复，Android 13+ 首次开启需允许通知
 - 9 种界面语言
 - **文件导入**：设置 → 数据管理 → 导入数据 → 选择 JSON 文件
   （同时也保留完整备份文件的替换导入）
@@ -61,7 +64,8 @@ Android 的云备份。
 
 APK 清单保留 `INTERNET` 权限，这是 WebView 加载本地虚拟 HTTPS 来源所需；原生层拦截
 全部请求，只返回 APK 内的资源，`/api` 一律 404，外部链接交给系统浏览器。应用本身不
-连接任何服务器。
+连接任何服务器。服药提醒另外使用本机 `POST_NOTIFICATIONS`、
+`SCHEDULE_EXACT_ALARM` 和 `RECEIVE_BOOT_COMPLETED`（通知权限、精确闹钟、开机恢复）。
 
 ## 构建
 
@@ -95,8 +99,9 @@ It is **not** the original project and is **not affiliated with or endorsed by**
 original author. All server-side features — accounts, sign-in, cloud sync, server-hosted
 share links, passkeys/TOTP, HRT pairing, F2F, admin, community vote/donations,
 transparency and site notices — have been removed from the offline build. Records stay
-on the device. **File import/export remains available** (Settings → Data management), and
-the full source is kept for provenance and future upstream sync. Build instructions are
+on the device. **File import/export remains available** (Settings → Data management),
+and **dose reminders use local Android notifications** (Plan → Dose reminders). The full
+source is kept for provenance and future upstream sync. Build instructions are
 in [`android/README.md`](android/README.md). The original README is preserved as
 [`README.upstream.md`](README.upstream.md). MIT License; original copyright Joseph
 Smirnova Oyama. **Not medical advice.**

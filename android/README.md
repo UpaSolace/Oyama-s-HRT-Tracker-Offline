@@ -14,6 +14,8 @@ directory is also committed at
 
 - All local records: doses, plans, supplies, lab results, weight, model
   settings, calibration history
+- Local medication reminders in the Plan page: per-medicine times, Android
+  notifications, no server, restored after reboot
 - The pharmacokinetic models, calibration methods, what-if/forecast pages
 - Settings, language/appearance, guides, credits, onboarding
 - File import and export (Settings → Data): JSON merge import, complete-backup
@@ -75,7 +77,7 @@ cd android
 `build.sh` packages `dist/`, drops the service worker, compiles the manifest/
 resources/Java, dexes, zipaligns and signs. It writes:
 
-- `out/Oyama-HRT-Tracker-1.6.0-offline.apk`
+- `out/Oyama-HRT-Tracker-1.6.0-offline.2.apk`
 - `out/verify.txt` and `out/BUILD-INFO.txt` (SHA-256 and certificate info)
 - `keystore/offline-release.jks` and `keystore/password.txt` on first run
 
@@ -96,10 +98,14 @@ cache shell assets that the APK already owns.
 ## App details
 
 - Package: `com.smirnovayama.hrttracker.offline`
-- Label: `HRT Tracker 离线版`
+- Label: `Oyama's HRT Tracker Offline`
+- Version: `1.6.0-offline.2` (versionCode 1601)
 - minSdk 26 (Android 8), targetSdk 34
 - One activity, one WebView, no third-party libraries
 - `configChanges` keeps the WebView alive across rotation and keyboard changes
+- Notifications: `POST_NOTIFICATIONS`; local alarms use `AlarmManager` and are
+  restored after boot or an APK update. When exact-alarm access is not granted
+  the scheduler falls back to `setAndAllowWhileIdle` (may fire a few minutes late).
 
 ## Testing notes
 

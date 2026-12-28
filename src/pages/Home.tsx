@@ -803,7 +803,15 @@ const Home: React.FC<HomeProps> = ({
             >
                 {events.length === 0 ? (
                     <div className="flex flex-col items-center justify-center text-center py-16 px-6">
-                        <DoseDoodle className="w-24 h-auto mb-6" />
+                        {/* With the cats turned on, the empty page gets one too:
+                            before, an empty Home (no doses yet) had only the syringe,
+                            so someone who had seen the cats with records thought
+                            they had gone missing. */}
+                        {showCats ? (
+                            <PixelCat pose="loaf" size={132} className="mb-5" />
+                        ) : (
+                            <DoseDoodle className="w-24 h-auto mb-6" />
+                        )}
                         <p className={`text-sm font-semibold ${on} mb-1`}>{t('home.empty_title')}</p>
                         {/* Balanced, so short centred copy breaks evenly rather
                             than leaving one character alone on a second line. */}

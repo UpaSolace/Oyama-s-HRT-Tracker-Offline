@@ -8,6 +8,7 @@ import { useAppData } from '../hooks/useAppData';
 import { useAppNavigation } from '../hooks/useAppNavigation';
 import { useCloudSync } from '../hooks/useCloudSync';
 import { useLiveShareSync } from '../hooks/useLiveShareSync';
+import { useLocalReminderSync } from '../hooks/useLocalReminders';
 import { buildSyncStateFromStorage } from '../utils/localDataMigration';
 import { hasContent } from '../utils/syncMerge';
 import { shouldShowOnboarding } from '../pages/Onboarding';
@@ -41,6 +42,12 @@ export const useAppShell = () => {
         events: data.events,
         simulation: data.simulation,
         calibrationFn: data.calibrationFn,
+    });
+
+    useLocalReminderSync({
+        plan: data.plan,
+        events: data.events,
+        ready: data.readyScope === data.scope,
     });
 
     const navigation = useAppNavigation(user);

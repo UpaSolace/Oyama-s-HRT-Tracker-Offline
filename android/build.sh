@@ -29,7 +29,7 @@ ASSETS="$ANDROID/assets"
 KS="$ANDROID/keystore/offline-release.jks"
 KS_ALIAS="${KS_ALIAS:-hrtoffline}"
 KS_PASS_FILE="$ANDROID/keystore/password.txt"
-APK_NAME="Oyama-HRT-Tracker-1.6.0-offline.apk"
+APK_NAME="Oyama-HRT-Tracker-1.6.0-offline.2.apk"
 
 for required in "$AAPT2" "$ZIPALIGN" "$APKSIGNER" "$D8" "$PLATFORM" "$CORE_LAMBDA_STUBS" "$JAVA_HOME/bin/javac"; do
     if [ ! -e "$required" ]; then

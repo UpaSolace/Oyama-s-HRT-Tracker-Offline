@@ -26,6 +26,14 @@ export const TR = {
     'plan.hold_custom_desc': 'Dil altında kaç dakika tuttuğunuzu yazın',
     'plan.hold_range': '{min} ile {max} arasında dakika',
     'plan.freq_range_daily': '2 ile {max} arasında bir tam sayı',
+    'reminder.title': 'Doz hatırlatıcıları',
+    'reminder.desc': 'Belirlediğiniz saatlerde bildirim gönderir; planınıza ve kayıtlarınıza göre güncellenir',
+    'reminder.time': 'hatırlatma saati',
+    'reminder.also': 'Ayrıca {times}',
+    'reminder.failed': 'Hatırlatıcılar açılamadı. Lütfen yeniden deneyin',
+    'reminder.push_title': 'Hatırlatma',
+    'reminder.push_body': 'Planınızda bir kayıt var',
+    'reminder.push_end': 'Planınızda bir kayıt var. Hatırlatma almaya devam etmek için lütfen uygulamayı açın',
     'plan.calendar_title': 'Takvimimde hatırlat',
     'plan.calendar_desc':
         'Planı takvim dosyası olarak kaydeder, takvim uygulaman hatırlatır ve hiçbir yere bir şey gönderilmez',
@@ -131,7 +139,7 @@ export const TR = {
     'settings.prediction': 'Tahmin eğrisi',
     'settings.prediction_desc':
         'Genel bakış grafiğini, ilaç planınıza göre şu andan sonrası için kesikli çizgiyle sürdürür',
-    'app.title': 'HRT Tracker',
+    'app.title': 'Oyama\'s HRT Tracker Offline',
     'nav.home': 'Genel bakış',
     'notice.dismiss': 'Duyuruyu kapat',
     'update.refresh': 'Yenile',

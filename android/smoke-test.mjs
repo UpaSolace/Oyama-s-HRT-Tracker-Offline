@@ -95,12 +95,25 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const port = server.address().port;
 const base = `http://127.0.0.1:${port}`;
 
+const nowForSeed = Date.now();
 const storage = {
     'app-onboarded': 'true',
     'hrt-lang': 'en',
     'app-auto-backup': 'false',
     'hrt-cal-method': 'ekf',
     'hrt-cal-history-mode': 'retrospective',
+    'hrt-plan': JSON.stringify([
+        {
+            id: 'plan-smoke-1',
+            route: 'injection',
+            ester: 'EV',
+            doseMG: 2,
+            extras: {},
+            everyDays: 1,
+            timesPerDay: 1,
+        },
+    ]),
+    'hrt-plan-at': String(nowForSeed),
 };
 
 let failed = 0;
@@ -125,7 +138,7 @@ const context = await browser.newContext({
 });
 await context.addInitScript(
     seed => {
-        const records = { saved: [], external: [], statusColors: [] };
+        const records = { saved: [], external: [], statusColors: [], reminders: null, cancelled: 0 };
         window.__offlineTest = records;
         window.AndroidOffline = {
             saveBase64(name, mime, base64) {
@@ -137,6 +150,17 @@ await context.addInitScript(
             openExternal(url) {
                 records.external.push(String(url));
             },
+            scheduleReminders(payload) {
+                records.reminders = JSON.parse(payload);
+            },
+            cancelReminders() {
+                records.cancelled++;
+                records.reminders = null;
+            },
+            notificationPermission() {
+                return 'granted';
+            },
+            requestNotificationPermission() {},
             platform() {
                 return 'android-offline';
             },
@@ -182,7 +206,7 @@ console.log('1. initial load and no network');
 await page.goto(base, { waitUntil: 'load' });
 await settingsButton().waitFor({ state: 'visible' });
 await page.waitForTimeout(500);
-check((await page.title()) === 'HRT Tracker', 'app title');
+check((await page.title()) === "Oyama's HRT Tracker Offline", 'app title');
 check(
     await page.evaluate(() => typeof window.AndroidOffline?.saveBase64 === 'function'),
     'Android bridge is visible to the page before scripts run',
@@ -192,7 +216,37 @@ check(
     'no Account sign-in entry on the first screen',
 );
 
-console.log('2. server-only entries are gone');
+console.log('2. empty-state cat and local reminders');
+const emptyCatVisible = await page.evaluate(() => {
+    const cats = [...document.querySelectorAll('svg[shape-rendering="crispEdges"]')].filter(svg =>
+        (svg.getAttribute('viewBox') || '').includes(' 26 '),
+    );
+    return cats.some(svg => {
+        const rect = svg.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+    });
+});
+check(emptyCatVisible, 'empty Home shows a pixel cat when cats are enabled');
+
+await visibleButton('Medication plan').click();
+const reminderSwitch = page.getByRole('switch', { name: 'Dose reminders' });
+await reminderSwitch.waitFor({ state: 'visible' });
+await reminderSwitch.click();
+await page.waitForFunction(() => window.__offlineTest?.reminders?.events?.length > 0, null, {
+    timeout: 10000,
+});
+const reminders = await page.evaluate(() => window.__offlineTest.reminders);
+check(reminders.events.length > 0, 'enabling reminders schedules local Android notifications');
+check(
+    reminders.events.every(event => event.at > Date.now()),
+    'scheduled reminder times are in the future',
+);
+check(reminders.events[0].title === 'Reminder', 'notification title stays generic (no medicine name)');
+await page.getByRole('switch', { name: 'Dose reminders' }).click();
+await page.waitForFunction(() => window.__offlineTest?.cancelled > 0, null, { timeout: 5000 });
+check(await page.evaluate(() => window.__offlineTest.cancelled > 0), 'turning reminders off cancels the alarms');
+
+console.log('3. server-only entries are gone');
 await settingsButton().click();
 await page.getByRole('button', { name: /^Data management\b/ }).filter({ visible: true }).first().waitFor();
 check(
@@ -219,7 +273,7 @@ check(
 );
 await back();
 
-console.log('3. file import still works');
+console.log('4. file import still works');
 await visibleButton(/^Data management\b/).click();
 await visibleButton('Import data').click();
 await page.getByText('Select JSON file').waitFor({ state: 'visible' });
@@ -292,7 +346,7 @@ const readIds = () =>
     });
 check((await readIds()).includes('offline-smoke-1'), 'imported record is in localStorage');
 
-console.log('4. Android download and external-link bridge');
+console.log('5. Android download and external-link bridge');
 await page.evaluate(bridgeScript);
 const bridgeResult = await page.evaluate(async () => {
     const blob = new Blob(['offline-smoke-download'], { type: 'text/plain' });
@@ -341,12 +395,12 @@ check(
 );
 check(bridgeResult.statusColors.length > 0, 'theme-colour meta syncs the Android system bars');
 
-console.log('5. persistence across reload');
+console.log('6. persistence across reload');
 await page.reload({ waitUntil: 'load' });
 await settingsButton().waitFor({ state: 'visible' });
 check((await readIds()).includes('offline-smoke-1'), 'imported record survives a page reload');
 
-console.log('6. no server/external traffic from the whole run');
+console.log('7. no server/external traffic from the whole run');
 const apiRequests = requests.filter(url => new URL(url).pathname === '/api' || new URL(url).pathname.startsWith('/api/'));
 const externalRequests = requests.filter(url => {
     try {
