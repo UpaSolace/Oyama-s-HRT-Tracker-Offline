@@ -14,6 +14,7 @@ import Tabs, { useSwitchAnimation } from '../components/Tabs';
 import { fill } from '../utils/regimenText';
 import { voteStatusAt } from '../../communityVote';
 import { navDepth, pushNavEntry, readNavEntry, replaceNavEntry, stepBack, TAB_RESELECT } from '../hooks/navHistory';
+import { isOfflineApp } from '../utils/offlineApp';
 
 interface SettingsProps {
     t: (key: string) => string;
@@ -252,6 +253,10 @@ const Settings: React.FC<SettingsProps> = ({
         fn();
     };
 
+    // The Android offline shell has no server: leave out the account, cloud
+    // sync, funding vote and transparency entries that would only error.
+    const offlineApp = isOfflineApp();
+
     const catAnim = useSwitchAnimation(cat, CAT_ORDER);
     const mobileAnim = useSwitchAnimation(mobileView, MOBILE_ORDER);
 
@@ -274,7 +279,9 @@ const Settings: React.FC<SettingsProps> = ({
             id: 'about',
             label: t('settings.group.about'),
             Icon: Info,
-            hint: [t('drawer.model_title'), t('transparency.title')].join(t('list.sep')),
+            hint: offlineApp
+                ? t('drawer.model_title')
+                : [t('drawer.model_title'), t('transparency.title')].join(t('list.sep')),
         },
     ];
 
@@ -306,14 +313,18 @@ const Settings: React.FC<SettingsProps> = ({
         <div className="space-y-8">
             {/* The funding vote and, once it closes, the addresses. Kept at
                 the top because the About tab was too easy to miss. */}
-            <SectionHeading title={t('settings.section.support')} />
-            <div className={section}>
-                <NavRow
-                    label={t('settings.support.title')}
-                    value={t(voteClosed ? 'settings.support.value_closed' : 'settings.support.value_open')}
-                    onClick={() => navTo(onNavigateToCommunity, 'general')}
-                />
-            </div>
+            {!offlineApp && (
+                <>
+                    <SectionHeading title={t('settings.section.support')} />
+                    <div className={section}>
+                        <NavRow
+                            label={t('settings.support.title')}
+                            value={t(voteClosed ? 'settings.support.value_closed' : 'settings.support.value_open')}
+                            onClick={() => navTo(onNavigateToCommunity, 'general')}
+                        />
+                    </div>
+                </>
+            )}
 
             {/* What the model is fed. */}
             <SectionHeading title={t('settings.section.model')} />
@@ -501,7 +512,9 @@ const Settings: React.FC<SettingsProps> = ({
                         )
                     }
                 />
-                <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
+                {!offlineApp && (
+                    <NavRow label={t('transparency.title')} onClick={() => navTo(onNavigateToTransparency, 'about')} />
+                )}
                 <NavRow label="Credits" onClick={() => navTo(onNavigateToCredits, 'about')} />
                 <NavRow label={t('drawer.disclaimer')} onClick={() => navTo(onNavigateToDisclaimer, 'about')} />
                 <NavRow label={t('hrt_guide.title')} onClick={() => navTo(onNavigateToHrtGuide, 'about')} />
@@ -562,7 +575,7 @@ const Settings: React.FC<SettingsProps> = ({
                         <>
                             <PageHeader title={t('nav.settings')} />
                             <div className={`${PAGE_COLUMN} mt-3 ${section}`}>
-                                {accountRow}
+                                {!offlineApp && accountRow}
                                 {cats.map(({ id, label, Icon, hint }) => (
                                     <button
                                         key={id}
@@ -603,7 +616,7 @@ const Settings: React.FC<SettingsProps> = ({
             <div className="hidden md:block">
                 <PageHeader title={t('nav.settings')} />
                 <div className={`${PAGE_COLUMN} mt-3`}>
-                    <div className={`${section} mb-6`}>{accountRow}</div>
+                    {!offlineApp && <div className={`${section} mb-6`}>{accountRow}</div>}
                     <Tabs tabs={cats} value={cat} onChange={selectCat} className="mb-4" />
                     <div key={cat} className={catAnim}>
                         {catContent(cat)}

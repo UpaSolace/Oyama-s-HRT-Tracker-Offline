@@ -3,6 +3,11 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { resolveApiOrigin } from './e2e/apiOrigin';
 
+// The Android WebView shell ships its assets inside the APK and updates by
+// reinstalling the APK, so it does not need (and must not use a cached)
+// service worker. Set HRT_OFFLINE_BUILD=1 when building dist for it.
+const offlineBuild = process.env.HRT_OFFLINE_BUILD === '1';
+
 export default defineConfig(() => {
     return {
         server: {
@@ -32,7 +37,10 @@ export default defineConfig(() => {
         },
         plugins: [
             react(),
-            VitePWA({
+            ...(offlineBuild
+                ? []
+                : [
+                      VitePWA({
                 // A new build waits until the user taps refresh in the update
                 // prompt (src/utils/swUpdate.ts registers the worker itself).
                 registerType: 'prompt',
@@ -137,7 +145,8 @@ export default defineConfig(() => {
                         },
                     ],
                 },
-            }),
+                      }),
+                  ]),
         ],
     };
 });

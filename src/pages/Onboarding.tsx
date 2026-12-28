@@ -15,6 +15,7 @@ import { usePixelCats } from '../contexts/PixelCatContext';
 import type { Lang } from '../i18n/translations';
 import { PlanItem, PLAN_DRUGS } from '../utils/plan';
 import { asTitle, frequencyLabel, gelSiteName, regimenLabel } from '../utils/regimenText';
+import { isOfflineApp } from '../utils/offlineApp';
 
 const ONBOARDING_KEY = 'app-onboarded';
 
@@ -468,7 +469,10 @@ const Onboarding: React.FC<OnboardingProps> = ({
                         <Doodle name="lock" size={5.5} />
                     </span>
                     <ul className="mt-5 flex w-full flex-col gap-2.5">
-                        {['onboarding.privacy_local', 'onboarding.privacy_cloud'].map(key => (
+                        {(isOfflineApp()
+                            ? ['onboarding.privacy_local']
+                            : ['onboarding.privacy_local', 'onboarding.privacy_cloud']
+                        ).map(key => (
                             <li key={key} className="flex items-center gap-2.5 text-sm text-[var(--text)]">
                                 <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--accent-subtle)] text-[var(--accent-ink)]">
                                     <Check size={13} strokeWidth={2.4} />

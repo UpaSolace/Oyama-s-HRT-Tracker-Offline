@@ -1,3 +1,6 @@
+> **本仓库是原项目的离线安卓版（非官方、非原项目）。下面这份是原项目的中文 README，仅保留作参考；其中账号、云同步、分享等服务器功能在离线版中不可用。**
+> **This repository is only an unofficial offline Android port of the original project; this upstream README is kept for reference. Its server features (accounts, cloud sync, share links, etc.) are not available in the offline build.**
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./docs/images/hero-dark.png" />

@@ -26,6 +26,7 @@ import { usePixelCats } from '../contexts/PixelCatContext';
 import { useDialog } from '../contexts/DialogContext';
 import { AppTheme } from '../constants';
 import { useTranslation } from '../contexts/LanguageContext';
+import { isOfflineApp } from '../utils/offlineApp';
 import { getShareCopy } from '../i18n/share';
 import { Regimen, Supply, supplyStatus } from '../utils/regimen';
 import { PlanItem, planStatus, matchesItem } from '../utils/plan';
@@ -317,7 +318,8 @@ const Home: React.FC<HomeProps> = ({
 
     // Sharing is the page's own action, so it sits in the header's action
     // slot, as the journal puts a page's actions beside its title.
-    const shareAction = hasReading ? (
+    const offlineApp = isOfflineApp();
+    const shareAction = !offlineApp && hasReading ? (
         <button
             type="button"
             onClick={() => {
@@ -859,7 +861,9 @@ const Home: React.FC<HomeProps> = ({
                         </button>
                     </div>
                 )}
-                <CommunityVotePrompt onVote={onNavigateToCommunityVote} onSignIn={onCommunityVoteSignIn} />
+                {!offlineApp && (
+                    <CommunityVotePrompt onVote={onNavigateToCommunityVote} onSignIn={onCommunityVoteSignIn} />
+                )}
             </main>
         </div>
     );

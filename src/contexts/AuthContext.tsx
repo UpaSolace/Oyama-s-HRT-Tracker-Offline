@@ -8,6 +8,7 @@ import { rewrapLiveShareKeys } from '../services/sharing';
 import { UNAUTHORIZED_EVENT } from '../services/apiClient';
 import { useDialog } from './DialogContext';
 import { useTranslation } from './LanguageContext';
+import { isOfflineApp } from '../utils/offlineApp';
 
 export interface PasswordChangeResult {
     rotation: CloudKeyRotationResult;
@@ -54,7 +55,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { showDialog } = useDialog();
     const { t } = useTranslation();
     const [user, setUser] = useState<User | null>(null);
-    const [token, setToken] = useState<string | null>(localStorage.getItem('auth_token'));
+    // The Android offline build has no accounts. Never adopt a stale token.
+    const [token, setToken] = useState<string | null>(() =>
+        isOfflineApp() ? null : localStorage.getItem('auth_token'),
+    );
     // Remembered across reloads until the password changes or the user signs out.
     const [weakPassword, setWeakPassword] = useState(() => localStorage.getItem('weak_password') === '1');
     const markWeakPassword = (weak: boolean) => {
@@ -66,6 +70,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Versions before 2FA became optional persisted a forced-setup flag; drop it.
     useEffect(() => {
         localStorage.removeItem('needs_setup_2fa');
+        if (isOfflineApp()) {
+            localStorage.removeItem('auth_token');
+            localStorage.removeItem('auth_user');
+        }
     }, []);
 
     useEffect(() => {

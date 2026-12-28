@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react
 import type { ElementType } from 'react';
 import { House, Log, Labs, Gear, Shield, Users } from '../components/icons';
 import { voteStatusAt } from '../../communityVote';
+import { isOfflineApp } from '../utils/offlineApp';
 import { runViewMove, type ViewMove } from '../motion/viewMove';
 import { useTranslation } from '../contexts/LanguageContext';
 import {
@@ -107,6 +108,28 @@ export const tabForView = (view: ViewKey): ViewKey => {
     while (VIEW_TAB[tab]) tab = VIEW_TAB[tab]!;
     return tab;
 };
+
+/**
+ * Pages that only worked against the server (accounts, cloud backup, share
+ * links, HRT pairing, F2F, donations, admin, transparency). The Android
+ * offline shell has none of them and leaves these routes unreachable.
+ */
+const SERVER_ONLY_VIEWS = new Set<ViewKey>([
+    'share',
+    'account',
+    'account-diagnostics',
+    'sessions',
+    'hrt-security',
+    'f2f',
+    'two-factor',
+    'change-password',
+    'delete-account',
+    'edit-profile',
+    'edit-avatar',
+    'admin',
+    'settings-transparency',
+    'settings-community',
+]);
 
 /** The page a view sits under, one level up (a page of its own for a tab). */
 export const pageAbove = (view: ViewKey): ViewKey => VIEW_TAB[view] ?? view;
@@ -272,6 +295,7 @@ export const useAppNavigation = (user: any) => {
 
     /** Every way to another view from inside a page: a row that opens a page, a page's back arrow, a link across. */
     const handleViewChange = (view: ViewKey) => {
+        if (isOfflineApp() && SERVER_ONLY_VIEWS.has(view)) return;
         const from = viewRef.current;
         if (view === from || isSteppingBack()) return;
         const depth = navDepth();
@@ -401,7 +425,7 @@ export const useAppNavigation = (user: any) => {
 
     // The funding vote is a page of Settings, but while ballots are open it
     // gets a door of its own. The dot goes when the box closes with it.
-    if (voteOpen) {
+    if (voteOpen && !isOfflineApp()) {
         navItems.push({ id: 'settings-community', label: t('settings.community'), icon: Users, badge: true });
     }
 

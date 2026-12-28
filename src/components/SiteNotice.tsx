@@ -3,6 +3,7 @@ import { Alert, Megaphone, Close } from './icons';
 import { useTranslation } from '../contexts/LanguageContext';
 import { noticeService, noticeText, SiteNotice as Notice } from '../services/notice';
 import { PAGE_COLUMN } from './PageHeader';
+import { isOfflineApp } from '../utils/offlineApp';
 
 // Plain-text line, same treatment as DoseAdvisory: no card, no fill, no border.
 // The operator's banner is a sentence at the top of the app, colored to signal
@@ -57,6 +58,7 @@ const SiteNoticeBanner: React.FC = () => {
     const lastFetchRef = useRef(0);
 
     const load = useCallback(async () => {
+        if (isOfflineApp()) return;
         try {
             setNotice(await noticeService.get());
         } catch {
