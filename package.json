@@ -31,7 +31,7 @@
     "@noble/post-quantum": "^0.7.1",
     "bcryptjs": "^3.0.3",
     "fflate": "^0.8.3",
-    "framer-motion": "^14.9.1",
+    "framer-motion": "^15.0.3",
     "jose": "^6.2.14",
     "jspdf": "^4.1.0",
     "jspdf-autotable": "^5.0.9",
